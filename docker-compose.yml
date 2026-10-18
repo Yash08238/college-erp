@@ -1,0 +1,34 @@
+name: college-erp
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: college-erp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-college_erp}
+      POSTGRES_USER: ${POSTGRES_USER:-erp_app}
+      # No default value on purpose: compose refuses to start unless the password
+      # is supplied from the environment, so no credential is ever committed.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required -- see .env.example}
+    ports:
+      # Bound to loopback only: this is a development database and must not be
+      # reachable from other hosts on the network.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - college_erp_pgdata:/var/lib/postgresql/data
+      # Creates college_erp_test on first initialisation so the Docker path and
+      # the psql path in the README provision the same databases.
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Exec form: keeps the interpolated values out of a shell, so they cannot
+      # be word-split or interpreted as metacharacters.
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER:-erp_app}", "-d", "${POSTGRES_DB:-college_erp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  college_erp_pgdata:
+    name: college_erp_pgdata

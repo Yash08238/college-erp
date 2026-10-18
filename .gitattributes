@@ -1,0 +1,22 @@
+# Normalize all text files to LF inside the repository.
+* text=auto eol=lf
+
+# Windows scripts must keep CRLF so cmd.exe and PowerShell parse them correctly.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets -- never diff, never convert.
+*.jar   binary
+*.war   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+
+# Keep generated documentation out of language statistics.
+docs/** linguist-documentation
