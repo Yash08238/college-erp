@@ -1,188 +1,122 @@
 # College ERP
 
-A centralized college management platform that unifies admissions, academic
-structure, timetabling, per-lecture attendance, course transfer, examinations,
-fees, dashboards, and audit logging behind role-based access control.
+Centralised college management platform — one backend, one database, six roles.
 
-The requirement specification is [plan.md](./plan.md).
+Phase 1 (this branch) delivers **authentication, RBAC and the academic structure**:
+users and roles, academic years, departments, programs, courses, semesters, batches,
+sections, subjects, faculty-subject assignments and subject prerequisites.
 
-> **Phase numbering.** "Phase N" throughout this repository refers to the phased
-> implementation plan agreed during planning. It is not defined in `plan.md`,
-> which is a requirement specification with no phases and no file list. The
-> implementation plan is not yet committed.
+## Stack
 
----
+| Layer    | Choice                                                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| Backend  | Java 21, Spring Boot 3.3, Spring Security (JWT), Bean Validation, Spring Data JPA, Flyway, springdoc |
+| Database | PostgreSQL 16                                                                                        |
+| Frontend | React 18, TypeScript (strict), Vite, Tailwind CSS, React Router                                      |
+| Tests    | JUnit 5, Mockito, Spring Boot integration tests on PostgreSQL via Testcontainers                     |
+| DevOps   | Docker / docker-compose, GitHub Actions                                                              |
 
-## Current status
-
-**Scaffold only.** This repository is at the start of Phase 0 of the implementation
-plan. No application code exists yet.
-
-| Component | Status |
-| --- | --- |
-| Repository scaffold | Done |
-| Toolchain (JDK 21, Maven, PostgreSQL 17) | **Not yet installed on this machine** |
-| `backend/` (Spring Boot) | Not started — Phase 1 |
-| `frontend/` (React + TypeScript) | Not started — Phase 11 |
-
-Because no build tooling is present yet, `.github/workflows/ci.yml` detects the
-project layout and skips the build jobs until `backend/` and `frontend/` exist.
-
----
-
-## Planned stack
-
-| Layer | Choice |
-| --- | --- |
-| Runtime | Java 21 (Temurin LTS) |
-| Build | Maven |
-| Framework | Spring Boot 3.3.x (Web, Data JPA, Validation, Security) |
-| Migrations | Flyway |
-| Database | PostgreSQL 17 |
-| Auth | Spring Security + JWT (HS256) |
-| API docs | springdoc-openapi |
-| Tests | JUnit 5, Mockito, `@SpringBootTest`, MockMvc |
-| Frontend | React + TypeScript (strict) + Vite + Tailwind CSS |
-
----
-
-## Prerequisites
-
-Required to build and run the backend. Not yet installed on this machine.
-
-```powershell
-winget install --id EclipseAdoptium.Temurin.21.JDK -e
-winget install --id Apache.Maven -e
-winget install --id PostgreSQL.PostgreSQL.17 -e
-```
-
-Open a **new shell** afterwards so PATH refreshes, then verify:
-
-```powershell
-java -version   # expect: openjdk version "21.x"
-mvn -v          # expect: Apache Maven 3.9.x, Java 21
-psql --version  # expect: psql (PostgreSQL) 17.x
-$env:JAVA_HOME  # must be set
-```
-
-Node.js and npm are required for the frontend and are already available.
-
----
-
-## Repository layout
+## Layout
 
 ```
-.
-|-- plan.md                     # source-of-truth requirement specification
-|-- docker-compose.yml          # PostgreSQL 17 for local development and CI
-|-- docker/initdb/              # creates college_erp_test on first container start
-|-- .env.example                # environment variable contract (copy to .env)
-|-- .github/workflows/ci.yml    # layout-aware CI
-`-- docs/
-    `-- agent-sessions/         # dated engineering decision log
+backend/    Spring Boot app, package-by-module (com.college.erp.<module>)
+frontend/   React + TypeScript app
+docs/       plans (docs/plans), phase briefs (docs/prompts), session notes
+docker/     initdb scripts for the local database
 ```
 
-`backend/` and `frontend/` are created in Phases 1 and 11 respectively.
+Backend modules: `auth` (as `security`), `academic`, plus `common` and `config`.
+Later phases add admission, attendance, transfer, timetable, exam, fee, dashboard,
+notification and audit.
 
----
+## Quick start (Docker)
 
-## Environment variables
-
-Copy `.env.example` to `.env` and fill in real values. `.env` is git-ignored, so
-**never commit real secrets**. The backend fails fast at startup when a required
-value is absent — there are no secret defaults in the repository.
-
-| Variable | Purpose |
-| --- | --- |
-| `POSTGRES_*` | Credentials consumed by `docker-compose.yml` |
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Backend datasource |
-| `JWT_SECRET` | HS256 signing key, at least 256 bits |
-| `JWT_ACCESS_TOKEN_TTL`, `JWT_REFRESH_TOKEN_TTL` | ISO-8601 token lifetimes |
-| `VITE_API_BASE_URL` | Frontend API base URL |
-
-Generate a signing key with PowerShell:
-
-```powershell
-$b = New-Object byte[] 48
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
-[Convert]::ToBase64String($b)
+```bash
+cp .env.example .env          # then edit the values — JWT_SECRET must be >= 32 chars
+docker compose up -d --build  # PostgreSQL + backend
+# API:      http://localhost:8080
+# Swagger:  http://localhost:8080/swagger-ui/index.html
 ```
 
----
+The first `SUPER_ADMIN` is created from `SUPER_ADMIN_*` on startup; no password is stored
+in the repository.
 
-## Local development
-
-### Database
-
-```powershell
-docker compose up -d postgres
-```
-
-The compose service provisions both `college_erp` and `college_erp_test` through
-the initialisation script in `docker/initdb/`.
-
-Without Docker, create the databases directly:
-
-```powershell
-psql -U postgres -c "CREATE DATABASE college_erp;"
-psql -U postgres -c "CREATE DATABASE college_erp_test;"
-```
-
-`college_erp_test` is the target for integration tests. Docker is not installed on
-this machine, so integration tests run against a local `college_erp_test` database
-for now. Providing a database for the CI backend job is tracked as open item O7 in
-`docs/agent-sessions/`.
-
-### Backend — Phase 1, not yet available
-
-```powershell
-cd backend
-mvn spring-boot:run -Dspring-boot.run.profiles=local
-```
-
-API documentation will be served at `/swagger-ui`.
-
-### Frontend — Phase 11, not yet available
-
-```powershell
+```bash
 cd frontend
+npm install
+cp .env.example .env          # VITE_API_BASE_URL=http://localhost:8080
+npm run dev                   # http://localhost:5173
+```
+
+## Local development without Docker
+
+Requires JDK 21, Maven 3.9+, PostgreSQL 16 and Node 20+.
+
+```bash
+# database (or point DB_URL at an existing PostgreSQL instance)
+createdb college_erp
+
+cd backend
+export $(grep -v '^#' ../.env | xargs)   # PowerShell: see docs for setting env vars
+mvn spring-boot:run
+
+cd ../frontend
 npm install
 npm run dev
 ```
 
----
+Schema is managed exclusively by Flyway (`backend/src/main/resources/db/migration`,
+forward-only). `spring.jpa.hibernate.ddl-auto=validate` — Hibernate never creates schema.
 
-## Verification
+## Environment variables
 
-Current (scaffold) — confirm only intended files are present:
+| Variable                                                            | Required  | Meaning                                                       |
+| ------------------------------------------------------------------- | --------- | ------------------------------------------------------------- |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`                              | yes       | PostgreSQL connection                                         |
+| `JWT_SECRET`                                                        | yes       | HS256 signing key, at least 32 bytes; startup fails otherwise |
+| `JWT_TTL_MINUTES`                                                   | no (30)   | Access token lifetime                                         |
+| `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | first run | Bootstrapped administrator                                    |
+| `CORS_ALLOWED_ORIGINS`                                              | no        | Comma-separated browser origins                               |
+| `SERVER_PORT`                                                       | no (8080) | HTTP port                                                     |
+| `VITE_API_BASE_URL`                                                 | frontend  | Backend base URL                                              |
 
-```powershell
-git status -s
+## API
+
+All endpoints live under `/api/v1` and share one envelope:
+
+```json
+{
+  "success": true,
+  "data": {},
+  "error": null,
+  "timestamp": "2026-11-04T10:15:30Z"
+}
 ```
 
-Once `backend/` exists:
+Lists accept `page`, `size` (max 100), `sort` (`field:asc;field:desc`), `search` and
+resource-specific filters. Errors carry a stable `error.code` plus field-level `error.details`.
 
-```powershell
-cd backend
-mvn -q clean verify
+| Resource            | Path                                                                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth                | `POST /auth/login`, `GET /auth/me`                                                                                                                               |
+| Users (SUPER_ADMIN) | `/users`, `/users/{id}`, `/users/{id}/status`, `/users/{id}/password`                                                                                            |
+| Academic            | `/academic-years`, `/departments`, `/programs`, `/courses`, `/semesters`, `/batches`, `/sections`, `/subjects`, `/faculty-assignments`, `/subject-prerequisites` |
+
+Reads require authentication; academic mutations require `SUPER_ADMIN`. Deleting a record that
+still has dependents returns `409` and tells the caller to deactivate it instead.
+
+## Tests
+
+```bash
+cd backend; mvn -q verify            # unit tests + integration tests (Testcontainers)
+cd frontend; npx tsc --noEmit; npm run lint; npm run build
 ```
 
-Once `frontend/` exists:
+Integration tests are annotated `@Testcontainers(disabledWithoutDocker = true)`: they run
+wherever Docker is available (CI does this on every push) and are skipped on machines without it.
 
-```powershell
-cd frontend
-npx tsc --noEmit
-npm run lint
-npm run build
-```
+## Conventions
 
----
-
-## Security notes
-
-- No credentials, tokens, or keys are committed. `docker-compose.yml` requires
-  `POSTGRES_PASSWORD` to be supplied from the environment and refuses to start
-  without it.
-- `.gitignore` blocks `.env`, key material, and build output.
-- Engineering decisions and the list of unresolved pre-build items are tracked in
-  `docs/agent-sessions/`.
+- Conventional commits, one branch per phase (`feat/<phase>`), no commits to `main`.
+- No secrets in code, logs or committed files.
+- Controllers thin, business rules in services, entities never serialised.

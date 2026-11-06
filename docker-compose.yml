@@ -1,34 +1,46 @@
-name: college-erp
-
 services:
-  postgres:
-    image: postgres:17
-    container_name: college-erp-postgres
-    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    container_name: college_erp_db
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-college_erp}
-      POSTGRES_USER: ${POSTGRES_USER:-erp_app}
-      # No default value on purpose: compose refuses to start unless the password
-      # is supplied from the environment, so no credential is ever committed.
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required -- see .env.example}
+      POSTGRES_USER: ${POSTGRES_USER:-college_erp}
+      # Fail closed: no silent default password. Set POSTGRES_PASSWORD in .env.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set (see .env.example)}
     ports:
-      # Bound to loopback only: this is a development database and must not be
-      # reachable from other hosts on the network.
+      # Loopback only: the database must not be reachable from the network.
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - college_erp_pgdata:/var/lib/postgresql/data
-      # Creates college_erp_test on first initialisation so the Docker path and
-      # the psql path in the README provision the same databases.
       - ./docker/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      # Exec form: keeps the interpolated values out of a shell, so they cannot
-      # be word-split or interpreted as metacharacters.
-      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER:-erp_app}", "-d", "${POSTGRES_DB:-college_erp}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-college_erp} -d ${POSTGRES_DB:-college_erp}"]
+      interval: 5s
       timeout: 5s
-      retries: 5
-      start_period: 30s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: college_erp_backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-college_erp}
+      DB_USERNAME: ${POSTGRES_USER:-college_erp}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-college_erp}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set (>= 32 characters)}
+      JWT_TTL_MINUTES: ${JWT_TTL_MINUTES:-30}
+      SUPER_ADMIN_USERNAME: ${SUPER_ADMIN_USERNAME:-superadmin}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-superadmin@example.com}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:?SUPER_ADMIN_PASSWORD must be set}
+      SUPER_ADMIN_FULL_NAME: ${SUPER_ADMIN_FULL_NAME:-Super Admin}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    restart: unless-stopped
 
 volumes:
   college_erp_pgdata:
-    name: college_erp_pgdata

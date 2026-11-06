@@ -1,0 +1,16 @@
+# Test profile. Datasource comes from Testcontainers (see AbstractIntegrationTest).
+# The bootstrap credentials below are deliberate dummy fixtures for integration tests.
+app:
+  jwt:
+    secret: test-only-secret-value-with-at-least-32-bytes
+    ttl-minutes: 30
+  bootstrap:
+    admin-username: superadmin
+    admin-email: superadmin@test.local
+    admin-password: TestPassword123
+    admin-full-name: Super Admin
+
+logging:
+  level:
+    org.hibernate.SQL: WARN
+    org.springframework.test: WARN
