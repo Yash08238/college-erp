@@ -8,12 +8,19 @@ import { buildQuery } from "../lib/query";
 import type {
   AcademicYear,
   AcademicYearInput,
+  AdmissionApplication,
+  AdmissionDocument,
+  ApplicationInput,
+  ApplicationStatus,
+  ApprovalResult,
   Batch,
   BatchInput,
   Course,
   CourseInput,
   Department,
   DepartmentInput,
+  DocumentInput,
+  DocumentVerifyInput,
   FacultyAssignment,
   FacultyAssignmentInput,
   LoginRequest,
@@ -534,4 +541,92 @@ export function createSubjectPrerequisite(
 
 export function deleteSubjectPrerequisite(id: number): Promise<void> {
   return api.delete<void>(`/subject-prerequisites/${id}`);
+}
+
+/* -------------------------------------------------------------- admissions */
+
+export interface AdmissionListParams {
+  page: number;
+  size: number;
+  sort?: string | undefined;
+  search?: string | undefined;
+  status?: ApplicationStatus | undefined;
+  programId?: number | undefined;
+  academicYearId?: number | undefined;
+}
+
+export function listAdmissions(
+  params: AdmissionListParams,
+): Promise<PagePayload<AdmissionApplication>> {
+  return api.get<PagePayload<AdmissionApplication>>(
+    `/admissions${buildQuery({
+      page: params.page,
+      size: params.size,
+      sort: params.sort,
+      search: params.search,
+      status: params.status,
+      programId: params.programId,
+      academicYearId: params.academicYearId,
+    })}`,
+  );
+}
+
+export function getAdmission(id: number): Promise<AdmissionApplication> {
+  return api.get<AdmissionApplication>(`/admissions/${id}`);
+}
+
+export function createAdmission(
+  input: ApplicationInput,
+): Promise<AdmissionApplication> {
+  return api.post<AdmissionApplication>("/admissions", input);
+}
+
+export function updateAdmission(
+  id: number,
+  input: ApplicationInput,
+): Promise<AdmissionApplication> {
+  return api.put<AdmissionApplication>(`/admissions/${id}`, input);
+}
+
+export function markAdmissionUnderReview(
+  id: number,
+): Promise<AdmissionApplication> {
+  return api.patch<AdmissionApplication>(`/admissions/${id}/status`);
+}
+
+export function approveAdmission(id: number): Promise<ApprovalResult> {
+  return request<ApprovalResult>(`/admissions/${id}/approve`, {
+    method: "POST",
+  });
+}
+
+export function rejectAdmission(id: number, reason: string): Promise<void> {
+  return api.post<void>(`/admissions/${id}/reject`, { reason });
+}
+
+export function listAdmissionDocuments(
+  applicationId: number,
+): Promise<AdmissionDocument[]> {
+  return api.get<AdmissionDocument[]>(`/admissions/${applicationId}/documents`);
+}
+
+export function addAdmissionDocument(
+  applicationId: number,
+  input: DocumentInput,
+): Promise<AdmissionDocument> {
+  return api.post<AdmissionDocument>(
+    `/admissions/${applicationId}/documents`,
+    input,
+  );
+}
+
+export function verifyAdmissionDocument(
+  applicationId: number,
+  documentId: number,
+  input: DocumentVerifyInput,
+): Promise<AdmissionDocument> {
+  return api.patch<AdmissionDocument>(
+    `/admissions/${applicationId}/documents/${documentId}`,
+    input,
+  );
 }

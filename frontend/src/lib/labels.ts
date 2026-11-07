@@ -1,6 +1,13 @@
 /** Display labels and formatting helpers. */
 
-import type { AccountStatus, DegreeLevel, Role } from "../api/types";
+import type {
+  AccountStatus,
+  ApplicationStatus,
+  DegreeLevel,
+  DocumentType,
+  Role,
+} from "../api/types";
+import type { BadgeTone } from "../components/StatusBadge";
 
 export const ROLE_LABELS: Record<Role, string> = {
   SUPER_ADMIN: "Super admin",
@@ -46,6 +53,53 @@ export const ACCOUNT_STATUS_OPTIONS: ReadonlyArray<{
 export function activeLabel(active: boolean): string {
   return active ? "Active" : "Inactive";
 }
+
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  SUBMITTED: "Submitted",
+  UNDER_REVIEW: "Under review",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+};
+
+export const APPLICATION_STATUS_OPTIONS: ReadonlyArray<{
+  value: ApplicationStatus;
+  label: string;
+}> = (Object.keys(APPLICATION_STATUS_LABELS) as ApplicationStatus[]).map(
+  (status) => ({
+    value: status,
+    label: APPLICATION_STATUS_LABELS[status],
+  }),
+);
+
+export const APPLICATION_STATUS_TONES: Record<ApplicationStatus, BadgeTone> = {
+  SUBMITTED: "info",
+  UNDER_REVIEW: "warning",
+  APPROVED: "success",
+  REJECTED: "danger",
+};
+
+export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
+  MARKSHEET: "Marksheet",
+  ID_PROOF: "ID proof",
+  PHOTO: "Photograph",
+  MIGRATION: "Migration certificate",
+  OTHER: "Other document",
+};
+
+export const DOCUMENT_TYPE_OPTIONS: ReadonlyArray<{
+  value: DocumentType;
+  label: string;
+}> = (Object.keys(DOCUMENT_TYPE_LABELS) as DocumentType[]).map((type) => ({
+  value: type,
+  label: DOCUMENT_TYPE_LABELS[type],
+}));
+
+/** Checklist items that must be present and verified before an approval. */
+export const MANDATORY_DOCUMENT_TYPES: ReadonlyArray<DocumentType> = [
+  "MARKSHEET",
+  "ID_PROOF",
+  "PHOTO",
+];
 
 const EMPTY = "—";
 

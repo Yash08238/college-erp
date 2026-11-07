@@ -12,6 +12,13 @@ export type AccountStatus = "ACTIVE" | "INACTIVE";
 
 export type DegreeLevel = "UG" | "PG" | "DIPLOMA" | "CERTIFICATE";
 
+/** Screening state of an admission application; decisions are terminal. */
+export type ApplicationStatus =
+  "SUBMITTED" | "UNDER_REVIEW" | "APPROVED" | "REJECTED";
+
+export type DocumentType =
+  "MARKSHEET" | "ID_PROOF" | "PHOTO" | "MIGRATION" | "OTHER";
+
 /** `error` branch of the response envelope. */
 export interface ApiErrorPayload {
   code: string;
@@ -181,6 +188,55 @@ export interface SubjectPrerequisite {
   updatedAt: string;
 }
 
+export interface AdmissionApplication {
+  id: number;
+  applicationNumber: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  address: string | null;
+  academicYearId: number;
+  academicYearCode: string;
+  programId: number;
+  programName: string;
+  batchId: number;
+  batchName: string;
+  sectionId: number;
+  sectionName: string;
+  status: ApplicationStatus;
+  decisionReason: string | null;
+  decidedAt: string | null;
+  decidedById: number | null;
+  decidedByName: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdmissionDocument {
+  id: number;
+  applicationId: number;
+  documentType: DocumentType;
+  fileReference: string;
+  remarks: string | null;
+  verified: boolean;
+  verifiedById: number | null;
+  verifiedByName: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
+}
+
+/** Result of an approval. `temporaryPassword` is returned exactly once. */
+export interface ApprovalResult {
+  applicationId: number;
+  applicationNumber: string;
+  studentId: number;
+  userId: number;
+  enrollmentNumber: string;
+  username: string;
+  temporaryPassword: string;
+}
+
 /* ---------------------------------------------------------------- requests */
 
 export interface LoginRequest {
@@ -275,4 +331,27 @@ export interface FacultyAssignmentInput {
 export interface SubjectPrerequisiteInput {
   subjectId: number;
   prerequisiteSubjectId: number;
+}
+
+export interface ApplicationInput {
+  fullName: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  address: string | null;
+  academicYearId: number;
+  programId: number;
+  batchId: number;
+  sectionId: number;
+}
+
+export interface DocumentInput {
+  documentType: DocumentType;
+  fileReference: string;
+  remarks: string | null;
+}
+
+export interface DocumentVerifyInput {
+  verified: boolean;
+  remarks: string | null;
 }

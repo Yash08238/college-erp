@@ -12,6 +12,7 @@ const DASHBOARD_NAV: NavItem = { to: "/dashboard", label: "Dashboard" };
 const ADMIN_NAV: ReadonlyArray<NavItem> = [
   DASHBOARD_NAV,
   { to: "/users", label: "Users" },
+  { to: "/admissions", label: "Admissions" },
   { to: "/academic-years", label: "Academic years" },
   { to: "/departments", label: "Departments" },
   { to: "/programs", label: "Programs" },
@@ -24,6 +25,11 @@ const ADMIN_NAV: ReadonlyArray<NavItem> = [
   { to: "/subject-prerequisites", label: "Subject prerequisites" },
 ];
 
+const ADMISSION_NAV: ReadonlyArray<NavItem> = [
+  DASHBOARD_NAV,
+  { to: "/admissions", label: "Admissions" },
+];
+
 /**
  * Menu shaping is UX only: the backend enforces every rule with @PreAuthorize
  * plus record-level checks, so a hidden link is never the security boundary.
@@ -31,7 +37,13 @@ const ADMIN_NAV: ReadonlyArray<NavItem> = [
 export function navItemsForRole(
   role: Role | undefined,
 ): ReadonlyArray<NavItem> {
-  return role === "SUPER_ADMIN" ? ADMIN_NAV : [DASHBOARD_NAV];
+  if (role === "SUPER_ADMIN") {
+    return ADMIN_NAV;
+  }
+  if (role === "ADMISSION_OFFICER") {
+    return ADMISSION_NAV;
+  }
+  return [DASHBOARD_NAV];
 }
 
 interface SidebarProps {
@@ -77,7 +89,7 @@ export function Sidebar({ role, onNavigate }: SidebarProps) {
         </ul>
       </nav>
       <p className="border-t border-slate-800 px-5 py-4 text-xs text-slate-500">
-        Phase 1 · Auth &amp; academics
+        Phase 2 · Admissions
       </p>
     </div>
   );

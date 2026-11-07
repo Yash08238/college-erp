@@ -15,9 +15,12 @@ import { SectionsPage } from "./pages/SectionsPage";
 import { SubjectsPage } from "./pages/SubjectsPage";
 import { FacultyAssignmentsPage } from "./pages/FacultyAssignmentsPage";
 import { SubjectPrerequisitesPage } from "./pages/SubjectPrerequisitesPage";
+import { ApplicationsPage } from "./pages/ApplicationsPage";
+import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
 const ADMIN_ONLY = ["SUPER_ADMIN"] as const;
+const ADMISSION_ROLES = ["SUPER_ADMIN", "ADMISSION_OFFICER"] as const;
 
 export default function App() {
   return (
@@ -113,6 +116,22 @@ export default function App() {
             element={
               <RequireRole roles={ADMIN_ONLY}>
                 <SubjectPrerequisitesPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="admissions"
+            element={
+              <RequireRole roles={ADMISSION_ROLES}>
+                <ApplicationsPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="admissions/:id"
+            element={
+              <RequireRole roles={ADMISSION_ROLES}>
+                <ApplicationDetailPage />
               </RequireRole>
             }
           />

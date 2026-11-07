@@ -11,6 +11,11 @@ interface Shortcut {
 
 const ADMIN_SHORTCUTS: ReadonlyArray<Shortcut> = [
   {
+    to: "/admissions",
+    label: "Admissions",
+    description: "Applications, document checks and decisions.",
+  },
+  {
     to: "/users",
     label: "Users",
     description: "Accounts, roles and password resets.",
@@ -67,9 +72,23 @@ const ADMIN_SHORTCUTS: ReadonlyArray<Shortcut> = [
   },
 ];
 
+const ADMISSION_SHORTCUTS: ReadonlyArray<Shortcut> = [
+  {
+    to: "/admissions",
+    label: "Admissions",
+    description: "Applications, document checks and decisions.",
+  },
+];
+
 export function DashboardPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "SUPER_ADMIN";
+  const isAdmissionOfficer = user?.role === "ADMISSION_OFFICER";
+  const shortcuts = isAdmin
+    ? ADMIN_SHORTCUTS
+    : isAdmissionOfficer
+      ? ADMISSION_SHORTCUTS
+      : null;
 
   return (
     <div>
@@ -77,14 +96,16 @@ export function DashboardPage() {
         title={`Welcome${user === null ? "" : `, ${user.fullName}`}`}
         description={
           isAdmin
-            ? "Phase 1 covers authentication, role-based access and the academic structure. Every change below is audit-relevant."
-            : "Your account is signed in. The workspace for your role is scheduled for a later phase."
+            ? "Admissions and the academic structure are live. Every change below is audit-relevant."
+            : isAdmissionOfficer
+              ? "Register applicants, check their documents, then approve or reject. Every decision is audited."
+              : "Your account is signed in. The workspace for your role is scheduled for a later phase."
         }
       />
 
-      {isAdmin ? (
+      {shortcuts !== null ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {ADMIN_SHORTCUTS.map((shortcut) => (
+          {shortcuts.map((shortcut) => (
             <Link
               key={shortcut.to}
               to={shortcut.to}
@@ -108,10 +129,9 @@ export function DashboardPage() {
             workspace
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Phase 1 ships the super admin console for users and the academic
-            structure. Admissions, attendance, transfer, timetable, exams, fees
-            and dashboards are delivered in later phases, so there is nothing
-            for this role to action yet.
+            Admission handling is available to admission officers. Attendance,
+            transfer, timetable, exams, fees and dashboards are delivered in
+            later phases, so there is nothing for this role to action yet.
           </p>
           <p className="mt-3 text-xs text-slate-500">
             Role-based menus are a usability aid only; the API enforces access
