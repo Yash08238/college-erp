@@ -40,4 +40,11 @@ public class Notification extends BaseEntity {
 
     @Column(name = "read_at")
     private Instant readAt;
+
+    /**
+     * Stable identity for at-most-one-unread flags (for example a low-attendance warning per
+     * subject). Null for ordinary notifications; the partial unique index only covers non-null keys.
+     */
+    @Column(name = "dedupe_key", length = 120)
+    private String dedupeKey;
 }

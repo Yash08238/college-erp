@@ -76,7 +76,7 @@ export function FormField({
 interface TextFieldProps extends FieldShellProps {
   value: string;
   onChange: (value: string) => void;
-  type?: "text" | "email" | "password" | "date";
+  type?: "text" | "email" | "password" | "date" | "time";
   placeholder?: string;
   autoComplete?: string;
   disabled?: boolean;

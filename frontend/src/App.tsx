@@ -17,10 +17,19 @@ import { FacultyAssignmentsPage } from "./pages/FacultyAssignmentsPage";
 import { SubjectPrerequisitesPage } from "./pages/SubjectPrerequisitesPage";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
 import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
+import { LecturesPage } from "./pages/LecturesPage";
+import { LectureAttendancePage } from "./pages/LectureAttendancePage";
+import { MyAttendancePage } from "./pages/MyAttendancePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
 const ADMIN_ONLY = ["SUPER_ADMIN"] as const;
 const ADMISSION_ROLES = ["SUPER_ADMIN", "ADMISSION_OFFICER"] as const;
+const TEACHING_ROLES = [
+  "SUPER_ADMIN",
+  "TIMETABLE_COORDINATOR",
+  "FACULTY",
+] as const;
+const STUDENT_ROLES = ["STUDENT"] as const;
 
 export default function App() {
   return (
@@ -132,6 +141,30 @@ export default function App() {
             element={
               <RequireRole roles={ADMISSION_ROLES}>
                 <ApplicationDetailPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="lectures"
+            element={
+              <RequireRole roles={TEACHING_ROLES}>
+                <LecturesPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="lectures/:id/attendance"
+            element={
+              <RequireRole roles={TEACHING_ROLES}>
+                <LectureAttendancePage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="attendance"
+            element={
+              <RequireRole roles={STUDENT_ROLES}>
+                <MyAttendancePage />
               </RequireRole>
             }
           />

@@ -42,6 +42,9 @@ app:
     admin-email: ${SUPER_ADMIN_EMAIL:}
     admin-password: ${SUPER_ADMIN_PASSWORD:}
     admin-full-name: ${SUPER_ADMIN_FULL_NAME:Super Admin}
+  attendance:
+    # A student below this percentage (per subject) is flagged by a notification.
+    threshold-percent: ${ATTENDANCE_THRESHOLD_PERCENT:75}
 
 springdoc:
   api-docs:

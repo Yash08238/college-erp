@@ -8,9 +8,22 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   pending: boolean;
   error?: string | null;
+  /**
+   * Destructive actions (delete, revoke) get the red button. Irreversible but
+   * constructive actions - locking an attendance sheet - pass false so the
+   * dialog does not read like a delete.
+   */
+  destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
+
+const CONFIRM_TONES = {
+  destructive:
+    "rounded-md bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60",
+  primary:
+    "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60",
+} as const;
 
 export function ConfirmDialog({
   open,
@@ -19,6 +32,7 @@ export function ConfirmDialog({
   confirmLabel = "Delete",
   pending,
   error = null,
+  destructive = true,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -41,7 +55,9 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={pending}
-            className="rounded-md bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className={
+              destructive ? CONFIRM_TONES.destructive : CONFIRM_TONES.primary
+            }
           >
             {pending ? "Working…" : confirmLabel}
           </button>

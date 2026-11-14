@@ -3,6 +3,7 @@
 import type {
   AccountStatus,
   ApplicationStatus,
+  AttendanceStatus,
   DegreeLevel,
   DocumentType,
   Role,
@@ -101,6 +102,28 @@ export const MANDATORY_DOCUMENT_TYPES: ReadonlyArray<DocumentType> = [
   "PHOTO",
 ];
 
+export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
+  PRESENT: "Present",
+  ABSENT: "Absent",
+  LATE: "Late",
+};
+
+export const ATTENDANCE_STATUS_OPTIONS: ReadonlyArray<{
+  value: AttendanceStatus;
+  label: string;
+}> = (Object.keys(ATTENDANCE_STATUS_LABELS) as AttendanceStatus[]).map(
+  (status) => ({
+    value: status,
+    label: ATTENDANCE_STATUS_LABELS[status],
+  }),
+);
+
+export const ATTENDANCE_STATUS_TONES: Record<AttendanceStatus, BadgeTone> = {
+  PRESENT: "success",
+  ABSENT: "danger",
+  LATE: "warning",
+};
+
 const EMPTY = "—";
 
 /**
@@ -144,4 +167,21 @@ export function formatDateTime(value: string | null | undefined): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+/** Renders a `LocalTime` such as `10:00:00` as `10:00`, without a timezone shift. */
+export function formatTime(value: string | null | undefined): string {
+  if (value === null || value === undefined || value === "") {
+    return EMPTY;
+  }
+  const match = /^(\d{2}):(\d{2})/.exec(value);
+  return match === null ? value : `${match[1]}:${match[2]}`;
+}
+
+/** Two-decimal percentage, matching the precision the backend returns. */
+export function formatPercent(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return EMPTY;
+  }
+  return `${value.toFixed(2)}%`;
 }

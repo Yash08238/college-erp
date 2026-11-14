@@ -30,9 +30,8 @@ export function RequireRole({ roles, children }: RequireRoleProps) {
           Not available for your role
         </h1>
         <p className="mt-2 text-sm text-amber-800">
-          This screen is limited to the roles that administer the academic
-          structure. Your account is signed in, but the API will reject this
-          request with 403 as well.
+          This screen is limited to the roles it was built for. Your account is
+          signed in, but the API will reject this request with 403 as well.
         </p>
         <Link
           to="/dashboard"

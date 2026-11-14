@@ -23,11 +23,27 @@ const ADMIN_NAV: ReadonlyArray<NavItem> = [
   { to: "/subjects", label: "Subjects" },
   { to: "/faculty-assignments", label: "Faculty assignments" },
   { to: "/subject-prerequisites", label: "Subject prerequisites" },
+  { to: "/lectures", label: "Lectures" },
 ];
 
 const ADMISSION_NAV: ReadonlyArray<NavItem> = [
   DASHBOARD_NAV,
   { to: "/admissions", label: "Admissions" },
+];
+
+const TIMETABLE_NAV: ReadonlyArray<NavItem> = [
+  DASHBOARD_NAV,
+  { to: "/lectures", label: "Lectures" },
+];
+
+const FACULTY_NAV: ReadonlyArray<NavItem> = [
+  DASHBOARD_NAV,
+  { to: "/lectures", label: "My lectures" },
+];
+
+const STUDENT_NAV: ReadonlyArray<NavItem> = [
+  DASHBOARD_NAV,
+  { to: "/attendance", label: "My attendance" },
 ];
 
 /**
@@ -42,6 +58,15 @@ export function navItemsForRole(
   }
   if (role === "ADMISSION_OFFICER") {
     return ADMISSION_NAV;
+  }
+  if (role === "TIMETABLE_COORDINATOR") {
+    return TIMETABLE_NAV;
+  }
+  if (role === "FACULTY") {
+    return FACULTY_NAV;
+  }
+  if (role === "STUDENT") {
+    return STUDENT_NAV;
   }
   return [DASHBOARD_NAV];
 }
@@ -89,7 +114,7 @@ export function Sidebar({ role, onNavigate }: SidebarProps) {
         </ul>
       </nav>
       <p className="border-t border-slate-800 px-5 py-4 text-xs text-slate-500">
-        Phase 2 · Admissions
+        Phase 3 · Attendance
       </p>
     </div>
   );

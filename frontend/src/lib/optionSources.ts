@@ -8,6 +8,7 @@ import {
   listBatches,
   listCourses,
   listDepartments,
+  listFacultyAssignments,
   listPrograms,
   listSections,
   listSubjects,
@@ -16,6 +17,8 @@ import {
 import type { SelectOption } from "./useOptions";
 
 const OPTION_PAGE_SIZE = 100;
+/** Upper bound on pages walked by sources that must not truncate silently. */
+const MAX_OPTION_PAGES = 10;
 
 function subjectLabel(code: string, name: string): string {
   return `${code} · ${name}`;
@@ -124,6 +127,38 @@ export async function loadFacultyOptions(): Promise<SelectOption[]> {
     value: String(item.id),
     label: `${item.fullName} (${item.username})`,
   }));
+}
+
+/**
+ * Faculty who hold at least one active subject allocation, for roles that may not
+ * read the user table (the timetable coordinator). An allocation is exactly the
+ * condition the lecture endpoint enforces, so the picker cannot offer a faculty
+ * member the server will reject. All active pages are walked (capped) because a
+ * faculty list truncated at row 100 would silently hide schedulable staff.
+ */
+export async function loadAssignedFacultyOptions(): Promise<SelectOption[]> {
+  const names = new Map<number, string>();
+  for (let page = 0; page < MAX_OPTION_PAGES; page++) {
+    const result = await listFacultyAssignments({
+      page,
+      size: OPTION_PAGE_SIZE,
+      active: true,
+      // id is a stable tiebreaker: offset paging over createdAt alone can skip a row that
+      // shares a timestamp with the last row of the previous page.
+      sort: "id:asc",
+    });
+    for (const item of result.content) {
+      if (!names.has(item.facultyUserId)) {
+        names.set(item.facultyUserId, item.facultyName);
+      }
+    }
+    if (result.last || page + 1 >= result.totalPages) {
+      break;
+    }
+  }
+  return [...names.entries()]
+    .map(([id, name]) => ({ value: String(id), label: name }))
+    .sort((left, right) => left.label.localeCompare(right.label));
 }
 
 /* ------------------------------------------------------- admission catalogue */

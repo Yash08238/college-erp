@@ -41,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class FacultySubjectAssignmentService {
 
-    private static final Set<String> SORTABLE = Set.of("active", "createdAt");
+    private static final Set<String> SORTABLE = Set.of("active", "createdAt", "id");
 
     private final FacultySubjectAssignmentRepository facultySubjectAssignmentRepository;
     private final UserAccountRepository userAccountRepository;

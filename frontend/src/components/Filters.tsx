@@ -130,3 +130,25 @@ export function ParentFilter({
     </FilterField>
   );
 }
+
+interface DateFilterProps {
+  id: string;
+  label: string;
+  /** ISO date (`2026-11-09`); empty means "no bound". */
+  value: string;
+  onChange: (value: string) => void;
+}
+
+export function DateFilter({ id, label, value, onChange }: DateFilterProps) {
+  return (
+    <FilterField id={id} label={label}>
+      <input
+        id={id}
+        type="date"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={filterControlClasses}
+      />
+    </FilterField>
+  );
+}

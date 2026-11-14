@@ -80,27 +80,66 @@ const ADMISSION_SHORTCUTS: ReadonlyArray<Shortcut> = [
   },
 ];
 
+const TIMETABLE_SHORTCUTS: ReadonlyArray<Shortcut> = [
+  {
+    to: "/lectures",
+    label: "Lectures",
+    description: "Schedule sessions and open their attendance sheets.",
+  },
+];
+
+const FACULTY_SHORTCUTS: ReadonlyArray<Shortcut> = [
+  {
+    to: "/lectures",
+    label: "My lectures",
+    description: "Open a session and mark the full roster once.",
+  },
+];
+
+const STUDENT_SHORTCUTS: ReadonlyArray<Shortcut> = [
+  {
+    to: "/attendance",
+    label: "My attendance",
+    description: "Overall and subject-wise attendance, with every session.",
+  },
+];
+
 export function DashboardPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "SUPER_ADMIN";
   const isAdmissionOfficer = user?.role === "ADMISSION_OFFICER";
+  const isTimetableCoordinator = user?.role === "TIMETABLE_COORDINATOR";
+  const isFaculty = user?.role === "FACULTY";
+  const isStudent = user?.role === "STUDENT";
   const shortcuts = isAdmin
     ? ADMIN_SHORTCUTS
     : isAdmissionOfficer
       ? ADMISSION_SHORTCUTS
-      : null;
+      : isTimetableCoordinator
+        ? TIMETABLE_SHORTCUTS
+        : isFaculty
+          ? FACULTY_SHORTCUTS
+          : isStudent
+            ? STUDENT_SHORTCUTS
+            : null;
+
+  const description = isAdmin
+    ? "Admissions, the academic structure and attendance are live. Every change below is audit-relevant."
+    : isAdmissionOfficer
+      ? "Register applicants, check their documents, then approve or reject. Every decision is audited."
+      : isTimetableCoordinator
+        ? "Schedule lectures against existing faculty allocations, then open the attendance sheet of any session."
+        : isFaculty
+          ? "Your lectures are listed with the sessions you own. Mark the roster once, then correct with a reason."
+          : isStudent
+            ? "Your attendance is calculated from the sessions that have been marked. Present and late both count."
+            : "Your account is signed in. The workspace for your role is scheduled for a later phase.";
 
   return (
     <div>
       <PageHeader
         title={`Welcome${user === null ? "" : `, ${user.fullName}`}`}
-        description={
-          isAdmin
-            ? "Admissions and the academic structure are live. Every change below is audit-relevant."
-            : isAdmissionOfficer
-              ? "Register applicants, check their documents, then approve or reject. Every decision is audited."
-              : "Your account is signed in. The workspace for your role is scheduled for a later phase."
-        }
+        description={description}
       />
 
       {shortcuts !== null ? (
@@ -129,9 +168,10 @@ export function DashboardPage() {
             workspace
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Admission handling is available to admission officers. Attendance,
-            transfer, timetable, exams, fees and dashboards are delivered in
-            later phases, so there is nothing for this role to action yet.
+            Admissions, the academic structure and attendance are available to
+            the roles that own them. Transfer, timetable planning, exams, fees
+            and dashboards are delivered in later phases, so there is nothing
+            for this role to action yet.
           </p>
           <p className="mt-3 text-xs text-slate-500">
             Role-based menus are a usability aid only; the API enforces access

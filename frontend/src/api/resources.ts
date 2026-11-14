@@ -13,6 +13,10 @@ import type {
   ApplicationInput,
   ApplicationStatus,
   ApprovalResult,
+  AttendanceCorrectionInput,
+  AttendanceMarkInput,
+  AttendanceRecord,
+  AttendanceSummary,
   Batch,
   BatchInput,
   Course,
@@ -23,6 +27,9 @@ import type {
   DocumentVerifyInput,
   FacultyAssignment,
   FacultyAssignmentInput,
+  Lecture,
+  LectureAttendance,
+  LectureInput,
   LoginRequest,
   LoginResult,
   PagePayload,
@@ -32,6 +39,7 @@ import type {
   SectionInput,
   Semester,
   SemesterInput,
+  SessionAttendance,
   Subject,
   SubjectInput,
   SubjectPrerequisite,
@@ -628,5 +636,69 @@ export function verifyAdmissionDocument(
   return api.patch<AdmissionDocument>(
     `/admissions/${applicationId}/documents/${documentId}`,
     input,
+  );
+}
+
+/* ------------------------------------------------- lectures and attendance */
+
+export interface LectureListParams extends ListParams {
+  from?: string | undefined;
+  to?: string | undefined;
+  sectionId?: number | undefined;
+  subjectId?: number | undefined;
+  facultyUserId?: number | undefined;
+}
+
+export function listLectures(
+  params: LectureListParams,
+): Promise<PagePayload<Lecture>> {
+  return api.get<PagePayload<Lecture>>(
+    `/lectures${buildQuery({
+      page: params.page,
+      size: params.size,
+      sort: params.sort,
+      search: params.search,
+      from: params.from,
+      to: params.to,
+      sectionId: params.sectionId,
+      subjectId: params.subjectId,
+      facultyUserId: params.facultyUserId,
+    })}`,
+  );
+}
+
+export function createLecture(input: LectureInput): Promise<Lecture> {
+  return api.post<Lecture>("/lectures", input);
+}
+
+/** The roster is readable by staff and the assigned faculty; marking is not. */
+export function getLectureAttendance(id: number): Promise<LectureAttendance> {
+  return api.get<LectureAttendance>(`/lectures/${id}/attendance`);
+}
+
+export function markLectureAttendance(
+  id: number,
+  input: AttendanceMarkInput,
+): Promise<LectureAttendance> {
+  return api.put<LectureAttendance>(`/lectures/${id}/attendance`, input);
+}
+
+export function correctAttendance(
+  recordId: number,
+  input: AttendanceCorrectionInput,
+): Promise<AttendanceRecord> {
+  return api.patch<AttendanceRecord>(`/attendance/${recordId}`, input);
+}
+
+export function fetchMyAttendance(): Promise<AttendanceSummary> {
+  return api.get<AttendanceSummary>("/attendance/me");
+}
+
+export function listMyAttendanceSessions(
+  page: number,
+  size: number,
+): Promise<PagePayload<SessionAttendance>> {
+  return api.get<PagePayload<SessionAttendance>>(
+    `/attendance/me/sessions${buildQuery({ page, size })}`,
   );
 }

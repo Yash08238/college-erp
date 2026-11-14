@@ -152,6 +152,18 @@ export function validateIsoDate(value: string, label: string): string | null {
     : null;
 }
 
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** 24-hour `HH:MM`, the format the `time` input and the backend expect. */
+export function validateTime(value: string, label: string): string | null {
+  if (blank(value)) {
+    return `${label} is required.`;
+  }
+  return TIME_PATTERN.test(value.trim())
+    ? null
+    : `${label} must be a 24-hour time such as 09:30.`;
+}
+
 export function validateDateRange(
   startDate: string,
   endDate: string,

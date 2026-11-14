@@ -355,3 +355,111 @@ export interface DocumentVerifyInput {
   verified: boolean;
   remarks: string | null;
 }
+
+/* ------------------------------------------------- lectures and attendance */
+
+/** Outcome of one student in one lecture; corrections never delete a row. */
+export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE";
+
+/** A scheduled lecture with the labels the backend resolves for the UI. */
+export interface Lecture {
+  id: number;
+  subjectId: number;
+  subjectCode: string;
+  subjectName: string;
+  sectionId: number;
+  sectionName: string;
+  batchName: string;
+  facultyUserId: number;
+  facultyName: string;
+  sessionDate: string;
+  startTime: string;
+  endTime: string;
+  room: string;
+  createdAt: string;
+}
+
+export interface LectureInput {
+  subjectId: number;
+  sectionId: number;
+  facultyUserId: number;
+  sessionDate: string;
+  startTime: string;
+  endTime: string;
+  room: string;
+}
+
+/** `status` and `recordId` are null until the lecture has been marked. */
+export interface RosterEntry {
+  studentId: number;
+  enrollmentNumber: string;
+  fullName: string;
+  status: AttendanceStatus | null;
+  recordId: number | null;
+}
+
+export interface LectureAttendance {
+  lecture: Lecture;
+  marked: boolean;
+  entries: RosterEntry[];
+}
+
+export interface AttendanceMarkItem {
+  studentId: number;
+  status: AttendanceStatus;
+}
+
+export interface AttendanceMarkInput {
+  records: AttendanceMarkItem[];
+}
+
+export interface AttendanceCorrectionInput {
+  status: AttendanceStatus;
+  reason: string;
+}
+
+export interface AttendanceRecord {
+  id: number;
+  lectureSessionId: number;
+  studentId: number;
+  enrollmentNumber: string;
+  studentName: string;
+  status: AttendanceStatus;
+  markedByUserId: number;
+  markedByName: string;
+  markedAt: string;
+}
+
+export interface SubjectAttendance {
+  subjectId: number;
+  subjectCode: string;
+  subjectName: string;
+  total: number;
+  attended: number;
+  percentage: number;
+  belowThreshold: boolean;
+}
+
+export interface AttendanceSummary {
+  studentId: number;
+  enrollmentNumber: string;
+  fullName: string;
+  thresholdPercent: number;
+  totalSessions: number;
+  attendedSessions: number;
+  percentage: number;
+  belowThreshold: boolean;
+  subjects: SubjectAttendance[];
+}
+
+export interface SessionAttendance {
+  attendanceRecordId: number;
+  lectureSessionId: number;
+  sessionDate: string;
+  startTime: string;
+  endTime: string;
+  subjectCode: string;
+  subjectName: string;
+  room: string;
+  status: AttendanceStatus;
+}
