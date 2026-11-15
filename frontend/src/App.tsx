@@ -20,6 +20,8 @@ import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
 import { LecturesPage } from "./pages/LecturesPage";
 import { LectureAttendancePage } from "./pages/LectureAttendancePage";
 import { MyAttendancePage } from "./pages/MyAttendancePage";
+import { MyTransfersPage } from "./pages/MyTransfersPage";
+import { TransfersPage } from "./pages/TransfersPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
 const ADMIN_ONLY = ["SUPER_ADMIN"] as const;
@@ -165,6 +167,22 @@ export default function App() {
             element={
               <RequireRole roles={STUDENT_ROLES}>
                 <MyAttendancePage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="transfers"
+            element={
+              <RequireRole roles={ADMIN_ONLY}>
+                <TransfersPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="my-transfers"
+            element={
+              <RequireRole roles={STUDENT_ROLES}>
+                <MyTransfersPage />
               </RequireRole>
             }
           />

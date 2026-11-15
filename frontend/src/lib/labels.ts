@@ -7,6 +7,7 @@ import type {
   DegreeLevel,
   DocumentType,
   Role,
+  TransferStatus,
 } from "../api/types";
 import type { BadgeTone } from "../components/StatusBadge";
 
@@ -122,6 +123,28 @@ export const ATTENDANCE_STATUS_TONES: Record<AttendanceStatus, BadgeTone> = {
   PRESENT: "success",
   ABSENT: "danger",
   LATE: "warning",
+};
+
+export const TRANSFER_STATUS_LABELS: Record<TransferStatus, string> = {
+  PENDING: "Pending",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+};
+
+export const TRANSFER_STATUS_OPTIONS: ReadonlyArray<{
+  value: TransferStatus;
+  label: string;
+}> = (Object.keys(TRANSFER_STATUS_LABELS) as TransferStatus[]).map(
+  (status) => ({
+    value: status,
+    label: TRANSFER_STATUS_LABELS[status],
+  }),
+);
+
+export const TRANSFER_STATUS_TONES: Record<TransferStatus, BadgeTone> = {
+  PENDING: "warning",
+  APPROVED: "success",
+  REJECTED: "danger",
 };
 
 const EMPTY = "—";

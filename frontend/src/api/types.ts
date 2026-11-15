@@ -463,3 +463,53 @@ export interface SessionAttendance {
   room: string;
   status: AttendanceStatus;
 }
+
+/* ---------------------------------------------------------------- transfers */
+
+/** Lifecycle of a transfer request; a decision is terminal. */
+export type TransferStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+/** A transfer request with both sides resolved to labels by the backend. */
+export interface TransferRequest {
+  id: number;
+  studentId: number;
+  studentName: string;
+  enrollmentNumber: string;
+  fromEnrollmentId: number;
+  fromProgramId: number;
+  fromProgramName: string;
+  fromCourseId: number;
+  fromCourseName: string;
+  fromBatchId: number;
+  fromBatchName: string;
+  fromSectionId: number;
+  fromSectionName: string;
+  toBatchId: number;
+  toBatchName: string;
+  toCourseId: number;
+  toCourseCode: string;
+  toCourseName: string;
+  toSectionId: number;
+  toSectionName: string;
+  toAcademicYearCode: string;
+  reason: string;
+  status: TransferStatus;
+  decisionReason: string | null;
+  decidedAt: string | null;
+  decidedById: number | null;
+  decidedByName: string | null;
+  resultingEnrollmentId: number | null;
+  invoiceStubRef: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TransferInput {
+  toBatchId: number;
+  toSectionId: number;
+  reason: string;
+}
+
+export interface TransferRejectInput {
+  reason: string;
+}

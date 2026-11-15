@@ -70,6 +70,11 @@ const ADMIN_SHORTCUTS: ReadonlyArray<Shortcut> = [
     label: "Subject prerequisites",
     description: "Subject dependency links.",
   },
+  {
+    to: "/transfers",
+    label: "Transfers",
+    description: "Decide course transfer requests.",
+  },
 ];
 
 const ADMISSION_SHORTCUTS: ReadonlyArray<Shortcut> = [
@@ -102,6 +107,11 @@ const STUDENT_SHORTCUTS: ReadonlyArray<Shortcut> = [
     label: "My attendance",
     description: "Overall and subject-wise attendance, with every session.",
   },
+  {
+    to: "/my-transfers",
+    label: "My transfers",
+    description: "Request a transfer and follow its decision.",
+  },
 ];
 
 export function DashboardPage() {
@@ -124,7 +134,7 @@ export function DashboardPage() {
             : null;
 
   const description = isAdmin
-    ? "Admissions, the academic structure and attendance are live. Every change below is audit-relevant."
+    ? "Admissions, the academic structure, attendance and course transfers are live. Every change below is audit-relevant."
     : isAdmissionOfficer
       ? "Register applicants, check their documents, then approve or reject. Every decision is audited."
       : isTimetableCoordinator
@@ -132,7 +142,7 @@ export function DashboardPage() {
         : isFaculty
           ? "Your lectures are listed with the sessions you own. Mark the roster once, then correct with a reason."
           : isStudent
-            ? "Your attendance is calculated from the sessions that have been marked. Present and late both count."
+            ? "Your attendance is calculated from the sessions that have been marked. Present and late both count. A transfer request reaches the administration and only changes your enrollment once it is approved."
             : "Your account is signed in. The workspace for your role is scheduled for a later phase.";
 
   return (

@@ -292,3 +292,99 @@ export function sectionChoicesFor(
     .filter((choice) => choice.batchId === batch)
     .map((choice) => choice.option);
 }
+
+/* --------------------------------------------------------- transfer catalogue */
+
+/** A batch choice plus the course it belongs to, so the form can cascade. */
+export interface TransferBatchChoice {
+  option: SelectOption;
+  courseId: number;
+}
+
+export interface TransferSectionChoice {
+  option: SelectOption;
+  batchId: number;
+}
+
+export interface TransferCatalogue {
+  courses: SelectOption[];
+  batches: ReadonlyArray<TransferBatchChoice>;
+  sections: ReadonlyArray<TransferSectionChoice>;
+}
+
+/**
+ * The active catalogue a transfer request needs: a course, one of its batches,
+ * then a section inside that batch. Three requests of at most 100 rows each; the
+ * backend is what refuses a section that is inactive or full.
+ */
+export async function loadTransferCatalogue(): Promise<TransferCatalogue> {
+  const [courses, batches, sections] = await Promise.all([
+    listCourses({
+      page: 0,
+      size: OPTION_PAGE_SIZE,
+      active: true,
+      sort: "name:asc",
+    }),
+    listBatches({
+      page: 0,
+      size: OPTION_PAGE_SIZE,
+      active: true,
+      sort: "name:asc",
+    }),
+    listSections({
+      page: 0,
+      size: OPTION_PAGE_SIZE,
+      active: true,
+      sort: "name:asc",
+    }),
+  ]);
+
+  return {
+    courses: courses.content.map((course) => ({
+      value: String(course.id),
+      label: subjectLabel(course.code, course.name),
+    })),
+    batches: batches.content.map((batch) => ({
+      option: {
+        value: String(batch.id),
+        label: `${batch.name} (${batch.academicYearCode})`,
+      },
+      courseId: batch.courseId,
+    })),
+    sections: sections.content.map((section) => ({
+      option: {
+        value: String(section.id),
+        label: `${section.batchName} - ${section.name}`,
+      },
+      batchId: section.batchId,
+    })),
+  };
+}
+
+/** Batches that belong to the chosen course. */
+export function transferBatchChoicesFor(
+  catalogue: TransferCatalogue | null,
+  courseId: string,
+): SelectOption[] {
+  if (catalogue === null || courseId === "") {
+    return [];
+  }
+  const course = Number(courseId);
+  return catalogue.batches
+    .filter((choice) => choice.courseId === course)
+    .map((choice) => choice.option);
+}
+
+/** Sections that sit inside the chosen batch. */
+export function transferSectionChoicesFor(
+  catalogue: TransferCatalogue | null,
+  batchId: string,
+): SelectOption[] {
+  if (catalogue === null || batchId === "") {
+    return [];
+  }
+  const batch = Number(batchId);
+  return catalogue.sections
+    .filter((choice) => choice.batchId === batch)
+    .map((choice) => choice.option);
+}

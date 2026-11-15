@@ -44,6 +44,10 @@ import type {
   SubjectInput,
   SubjectPrerequisite,
   SubjectPrerequisiteInput,
+  TransferInput,
+  TransferRejectInput,
+  TransferRequest,
+  TransferStatus,
   User,
   UserCreateInput,
   UserUpdateInput,
@@ -701,4 +705,55 @@ export function listMyAttendanceSessions(
   return api.get<PagePayload<SessionAttendance>>(
     `/attendance/me/sessions${buildQuery({ page, size })}`,
   );
+}
+
+/* ---------------------------------------------------------------- transfers */
+
+export interface TransferListParams {
+  page: number;
+  size: number;
+  sort?: string | undefined;
+  search?: string | undefined;
+  status?: TransferStatus | undefined;
+}
+
+/** A student's own requests; the backend scopes this to the signed-in account. */
+export function listMyTransfers(
+  page: number,
+  size: number,
+): Promise<PagePayload<TransferRequest>> {
+  return api.get<PagePayload<TransferRequest>>(
+    `/transfers/me${buildQuery({ page, size })}`,
+  );
+}
+
+export function listTransfers(
+  params: TransferListParams,
+): Promise<PagePayload<TransferRequest>> {
+  return api.get<PagePayload<TransferRequest>>(
+    `/transfers${buildQuery({
+      page: params.page,
+      size: params.size,
+      sort: params.sort,
+      search: params.search,
+      status: params.status,
+    })}`,
+  );
+}
+
+export function submitTransfer(input: TransferInput): Promise<TransferRequest> {
+  return api.post<TransferRequest>("/transfers", input);
+}
+
+export function approveTransfer(id: number): Promise<TransferRequest> {
+  return request<TransferRequest>(`/transfers/${id}/approve`, {
+    method: "POST",
+  });
+}
+
+export function rejectTransfer(
+  id: number,
+  input: TransferRejectInput,
+): Promise<TransferRequest> {
+  return api.post<TransferRequest>(`/transfers/${id}/reject`, input);
 }

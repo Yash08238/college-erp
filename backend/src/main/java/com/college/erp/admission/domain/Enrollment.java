@@ -16,6 +16,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -59,4 +60,11 @@ public class Enrollment extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 16)
     private EnrollmentStatus status = EnrollmentStatus.ACTIVE;
+
+    /**
+     * Date the enrollment was closed. Null means it is still open, or that it predates the
+     * transfer feature — never backfilled with a guess.
+     */
+    @Column(name = "end_date")
+    private LocalDate endDate;
 }
