@@ -361,6 +361,9 @@ export interface DocumentVerifyInput {
 /** Outcome of one student in one lecture; corrections never delete a row. */
 export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE";
 
+/** Whether a scheduled lecture is still going to happen. */
+export type LectureStatus = "SCHEDULED" | "CANCELLED";
+
 /** A scheduled lecture with the labels the backend resolves for the UI. */
 export interface Lecture {
   id: number;
@@ -376,6 +379,11 @@ export interface Lecture {
   startTime: string;
   endTime: string;
   room: string;
+  status: LectureStatus;
+  cancelledReason: string | null;
+  cancelledAt: string | null;
+  /** The weekly slot this session was generated from; null for a manually scheduled lecture. */
+  timetableSlotId: number | null;
   createdAt: string;
 }
 
@@ -511,5 +519,122 @@ export interface TransferInput {
 }
 
 export interface TransferRejectInput {
+  reason: string;
+}
+
+/* --------------------------------------------------------------- timetable */
+
+/** Lifecycle of a section's weekly pattern; publishing is one-way in this phase. */
+export type TimetableStatus = "DRAFT" | "PUBLISHED";
+
+/** Header of one section's week, with section, batch, course and year resolved. */
+export interface Timetable {
+  id: number;
+  sectionId: number;
+  sectionName: string;
+  batchId: number;
+  batchName: string;
+  courseCode: string;
+  courseName: string;
+  academicYearCode: string;
+  status: TimetableStatus;
+  publishedAt: string | null;
+  publishedById: number | null;
+  publishedByName: string | null;
+  slotCount: number;
+  createdAt: string;
+}
+
+/** One recurring class: subject, teacher, room and a weekly day/time band. */
+export interface TimetableSlot {
+  id: number;
+  sectionId: number;
+  sectionName: string;
+  subjectId: number;
+  subjectCode: string;
+  subjectName: string;
+  facultyUserId: number;
+  facultyName: string;
+  /** ISO-8601: 1 = Monday ... 7 = Sunday. */
+  dayOfWeek: number;
+  dayName: string;
+  startTime: string;
+  endTime: string;
+  room: string;
+}
+
+export interface TimetableDetail {
+  timetable: Timetable;
+  slots: TimetableSlot[];
+}
+
+/** A read-only week for the signed-in user; `audience` decides which header to draw. */
+export interface MyTimetable {
+  audience: "STUDENT" | "FACULTY";
+  published: boolean;
+  sectionId: number | null;
+  sectionName: string | null;
+  batchName: string | null;
+  courseName: string | null;
+  academicYearCode: string | null;
+  slots: TimetableSlot[];
+}
+
+/** Outcome of a publish: the weekly pattern plus the sessions it materialised. */
+export interface PublishResult {
+  id: number;
+  status: TimetableStatus;
+  publishedAt: string;
+  slotCount: number;
+  generatedSessions: number;
+  skippedSessions: number;
+  windowStart: string;
+  windowEnd: string;
+}
+
+export interface TimetableInput {
+  sectionId: number;
+}
+
+export interface TimetableSlotInput {
+  subjectId: number;
+  facultyUserId: number;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  room: string;
+}
+
+/** What happened to a lecture after it was scheduled. */
+export type LectureChangeType = "CANCELLED" | "RESCHEDULED";
+
+/** One history row; the previous values stay readable after a reschedule. */
+export interface LectureChange {
+  id: number;
+  lectureId: number;
+  changeType: LectureChangeType;
+  reason: string;
+  previousDate: string | null;
+  previousStartTime: string | null;
+  previousEndTime: string | null;
+  previousRoom: string | null;
+  newDate: string | null;
+  newStartTime: string | null;
+  newEndTime: string | null;
+  newRoom: string | null;
+  changedById: number;
+  changedByName: string;
+  changedAt: string;
+}
+
+export interface LectureCancelInput {
+  reason: string;
+}
+
+export interface LectureRescheduleInput {
+  sessionDate: string;
+  startTime: string;
+  endTime: string;
+  room: string;
   reason: string;
 }

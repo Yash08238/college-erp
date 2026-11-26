@@ -71,6 +71,16 @@ const ADMIN_SHORTCUTS: ReadonlyArray<Shortcut> = [
     description: "Subject dependency links.",
   },
   {
+    to: "/timetables",
+    label: "Timetables",
+    description: "Weekly patterns per section; publish to create lectures.",
+  },
+  {
+    to: "/lectures",
+    label: "Lectures",
+    description: "Sessions, attendance sheets, cancellations and moves.",
+  },
+  {
     to: "/transfers",
     label: "Transfers",
     description: "Decide course transfer requests.",
@@ -87,13 +97,23 @@ const ADMISSION_SHORTCUTS: ReadonlyArray<Shortcut> = [
 
 const TIMETABLE_SHORTCUTS: ReadonlyArray<Shortcut> = [
   {
+    to: "/timetables",
+    label: "Weekly timetable",
+    description: "Build a section's week, resolve clashes and publish it.",
+  },
+  {
     to: "/lectures",
     label: "Lectures",
-    description: "Schedule sessions and open their attendance sheets.",
+    description: "Cancel or move a published session, and open attendance.",
   },
 ];
 
 const FACULTY_SHORTCUTS: ReadonlyArray<Shortcut> = [
+  {
+    to: "/my-timetable",
+    label: "My timetable",
+    description: "Your published weekly classes across every section.",
+  },
   {
     to: "/lectures",
     label: "My lectures",
@@ -102,6 +122,12 @@ const FACULTY_SHORTCUTS: ReadonlyArray<Shortcut> = [
 ];
 
 const STUDENT_SHORTCUTS: ReadonlyArray<Shortcut> = [
+  {
+    to: "/my-timetable",
+    label: "My timetable",
+    description:
+      "Your section's published week, once the coordinator publishes it.",
+  },
   {
     to: "/attendance",
     label: "My attendance",
@@ -134,15 +160,15 @@ export function DashboardPage() {
             : null;
 
   const description = isAdmin
-    ? "Admissions, the academic structure, attendance and course transfers are live. Every change below is audit-relevant."
+    ? "Admissions, the academic structure, attendance, weekly timetables and course transfers are live. Every change below is audit-relevant."
     : isAdmissionOfficer
       ? "Register applicants, check their documents, then approve or reject. Every decision is audited."
       : isTimetableCoordinator
-        ? "Schedule lectures against existing faculty allocations, then open the attendance sheet of any session."
+        ? "Build each section's weekly pattern, publish it into lectures, then handle cancellations and moves. Clashes in teacher, room or section are refused."
         : isFaculty
-          ? "Your lectures are listed with the sessions you own. Mark the roster once, then correct with a reason."
+          ? "Your published weekly classes and the sessions you own. Mark the roster once, then correct with a reason."
           : isStudent
-            ? "Your attendance is calculated from the sessions that have been marked. Present and late both count. A transfer request reaches the administration and only changes your enrollment once it is approved."
+            ? "Your section's timetable appears once the coordinator publishes it. Attendance is calculated from the sessions that have been marked; present and late both count."
             : "Your account is signed in. The workspace for your role is scheduled for a later phase.";
 
   return (

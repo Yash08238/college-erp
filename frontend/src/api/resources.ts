@@ -29,12 +29,17 @@ import type {
   FacultyAssignmentInput,
   Lecture,
   LectureAttendance,
+  LectureCancelInput,
+  LectureChange,
   LectureInput,
+  LectureRescheduleInput,
   LoginRequest,
   LoginResult,
+  MyTimetable,
   PagePayload,
   Program,
   ProgramInput,
+  PublishResult,
   Section,
   SectionInput,
   Semester,
@@ -44,6 +49,12 @@ import type {
   SubjectInput,
   SubjectPrerequisite,
   SubjectPrerequisiteInput,
+  Timetable,
+  TimetableDetail,
+  TimetableInput,
+  TimetableSlot,
+  TimetableSlotInput,
+  TimetableStatus,
   TransferInput,
   TransferRejectInput,
   TransferRequest,
@@ -756,4 +767,91 @@ export function rejectTransfer(
   input: TransferRejectInput,
 ): Promise<TransferRequest> {
   return api.post<TransferRequest>(`/transfers/${id}/reject`, input);
+}
+
+/* ---------------------------------------------------------------- timetable */
+
+export interface TimetableListParams extends ListParams {
+  status?: TimetableStatus | undefined;
+  sectionId?: number | undefined;
+}
+
+export function listTimetables(
+  params: TimetableListParams,
+): Promise<PagePayload<Timetable>> {
+  return api.get<PagePayload<Timetable>>(
+    `/timetables${buildQuery({
+      page: params.page,
+      size: params.size,
+      sort: params.sort,
+      search: params.search,
+      status: params.status,
+      sectionId: params.sectionId,
+    })}`,
+  );
+}
+
+export function getTimetable(id: number): Promise<TimetableDetail> {
+  return api.get<TimetableDetail>(`/timetables/${id}`);
+}
+
+/** The signed-in student's section week, or the signed-in faculty member's own classes. */
+export function fetchMyTimetable(): Promise<MyTimetable> {
+  return api.get<MyTimetable>("/timetables/mine");
+}
+
+export function createTimetable(input: TimetableInput): Promise<Timetable> {
+  return api.post<Timetable>("/timetables", input);
+}
+
+export function addTimetableSlot(
+  timetableId: number,
+  input: TimetableSlotInput,
+): Promise<TimetableSlot> {
+  return api.post<TimetableSlot>(`/timetables/${timetableId}/slots`, input);
+}
+
+export function updateTimetableSlot(
+  timetableId: number,
+  slotId: number,
+  input: TimetableSlotInput,
+): Promise<TimetableSlot> {
+  return api.put<TimetableSlot>(
+    `/timetables/${timetableId}/slots/${slotId}`,
+    input,
+  );
+}
+
+export function removeTimetableSlot(
+  timetableId: number,
+  slotId: number,
+): Promise<void> {
+  return api.delete<void>(`/timetables/${timetableId}/slots/${slotId}`);
+}
+
+/** Publishes the week and materialises its lectures; refused once already published. */
+export function publishTimetable(id: number): Promise<PublishResult> {
+  return request<PublishResult>(`/timetables/${id}/publish`, {
+    method: "POST",
+  });
+}
+
+/** Cancels one lecture. A reason is mandatory and lands in the change history. */
+export function cancelLecture(
+  id: number,
+  input: LectureCancelInput,
+): Promise<Lecture> {
+  return api.post<Lecture>(`/lectures/${id}/cancel`, input);
+}
+
+/** Moves one lecture; the backend re-checks teacher, room and section conflicts. */
+export function rescheduleLecture(
+  id: number,
+  input: LectureRescheduleInput,
+): Promise<Lecture> {
+  return api.post<Lecture>(`/lectures/${id}/reschedule`, input);
+}
+
+export function listLectureChanges(id: number): Promise<LectureChange[]> {
+  return api.get<LectureChange[]>(`/lectures/${id}/changes`);
 }

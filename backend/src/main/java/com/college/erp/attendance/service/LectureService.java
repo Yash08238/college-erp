@@ -12,10 +12,10 @@ import com.college.erp.attendance.dto.LectureResponse;
 import com.college.erp.attendance.repository.LectureSessionRepository;
 import com.college.erp.common.api.PageResponse;
 import com.college.erp.common.exception.BusinessRuleException;
-import com.college.erp.common.exception.ConflictException;
 import com.college.erp.common.exception.ForbiddenOperationException;
 import com.college.erp.common.exception.InvalidRequestException;
 import com.college.erp.common.exception.ResourceNotFoundException;
+import com.college.erp.common.locking.TimetableWriteLock;
 import com.college.erp.common.query.PageRequests;
 import com.college.erp.common.query.SortSanitizer;
 import com.college.erp.security.AppUserDetails;
@@ -58,6 +58,8 @@ public class LectureService {
     private final FacultySubjectAssignmentRepository facultySubjectAssignmentRepository;
     private final StudentContext studentContext;
     private final AuditRecorder auditRecorder;
+    private final LectureScheduleGuard scheduleGuard;
+    private final TimetableWriteLock writeLock;
 
     public LectureService(
             LectureSessionRepository lectureSessionRepository,
@@ -66,7 +68,9 @@ public class LectureService {
             UserAccountRepository userAccountRepository,
             FacultySubjectAssignmentRepository facultySubjectAssignmentRepository,
             StudentContext studentContext,
-            AuditRecorder auditRecorder) {
+            AuditRecorder auditRecorder,
+            LectureScheduleGuard scheduleGuard,
+            TimetableWriteLock writeLock) {
         this.lectureSessionRepository = lectureSessionRepository;
         this.subjectRepository = subjectRepository;
         this.sectionRepository = sectionRepository;
@@ -74,6 +78,8 @@ public class LectureService {
         this.facultySubjectAssignmentRepository = facultySubjectAssignmentRepository;
         this.studentContext = studentContext;
         this.auditRecorder = auditRecorder;
+        this.scheduleGuard = scheduleGuard;
+        this.writeLock = writeLock;
     }
 
     public PageResponse<LectureResponse> list(
@@ -133,6 +139,8 @@ public class LectureService {
 
     @Transactional
     public LectureResponse create(LectureRequest request, Long actorId) {
+        // Serialises the conflict read below with slot writes and other lecture creations.
+        writeLock.acquire();
         Subject subject = subjectRepository.findById(request.subjectId())
                 .orElseThrow(() -> new ResourceNotFoundException("Subject", request.subjectId()));
         if (!subject.isActive()) {
@@ -168,18 +176,9 @@ public class LectureService {
         if (room.isEmpty()) {
             throw new InvalidRequestException("A room is required.");
         }
-        if (lectureSessionRepository.existsBySectionIdAndSessionDateAndStartTime(
-                section.getId(), request.sessionDate(), request.startTime())) {
-            throw new ConflictException("Section " + section.getName()
-                    + " already has a lecture starting at " + request.startTime() + " on "
-                    + request.sessionDate() + ".");
-        }
-        if (lectureSessionRepository.existsByFacultyIdAndSessionDateAndStartTime(
-                faculty.getId(), request.sessionDate(), request.startTime())) {
-            throw new ConflictException("Faculty " + faculty.getFullName()
-                    + " already has a lecture starting at " + request.startTime() + " on "
-                    + request.sessionDate() + ".");
-        }
+        // Teacher, room and section, with a half-open overlap so back-to-back classes are legal.
+        scheduleGuard.requireNoConflict(section, faculty, room, request.sessionDate(),
+                request.startTime(), request.endTime(), null);
 
         LectureSession lecture = new LectureSession();
         lecture.setSubject(subject);

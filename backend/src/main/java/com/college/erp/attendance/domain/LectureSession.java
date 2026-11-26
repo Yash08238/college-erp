@@ -6,6 +6,8 @@ import com.college.erp.common.domain.BaseEntity;
 import com.college.erp.security.domain.UserAccount;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,6 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import lombok.Getter;
@@ -59,4 +62,23 @@ public class LectureSession extends BaseEntity {
 
     @Column(name = "room", nullable = false, length = 60)
     private String room;
+
+    /**
+     * The weekly slot this session was generated from, or null for a lecture scheduled by hand.
+     * Kept as a plain identifier on purpose: the attendance module never reads timetable data, and
+     * the foreign key is enforced by the schema.
+     */
+    @Column(name = "timetable_slot_id")
+    private Long timetableSlotId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 16)
+    private LectureStatus status = LectureStatus.SCHEDULED;
+
+    /** Why the class was called off; null unless the status is CANCELLED (enforced by a CHECK). */
+    @Column(name = "cancelled_reason", length = 400)
+    private String cancelledReason;
+
+    @Column(name = "cancelled_at")
+    private Instant cancelledAt;
 }

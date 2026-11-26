@@ -1,11 +1,17 @@
 package com.college.erp.attendance.dto;
 
 import com.college.erp.attendance.domain.LectureSession;
+import com.college.erp.attendance.domain.LectureStatus;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/** A scheduled lecture with the labels the UI shows instead of foreign keys. */
+/**
+ * A scheduled lecture with the labels the UI shows instead of foreign keys.
+ *
+ * <p>{@code timetableSlotId} is null for a lecture scheduled by hand; generated sessions point at
+ * the weekly slot they came from.
+ */
 public record LectureResponse(
         Long id,
         Long subjectId,
@@ -20,6 +26,10 @@ public record LectureResponse(
         LocalTime startTime,
         LocalTime endTime,
         String room,
+        LectureStatus status,
+        String cancelledReason,
+        Instant cancelledAt,
+        Long timetableSlotId,
         Instant createdAt) {
 
     public static LectureResponse from(LectureSession lecture) {
@@ -37,6 +47,10 @@ public record LectureResponse(
                 lecture.getStartTime(),
                 lecture.getEndTime(),
                 lecture.getRoom(),
+                lecture.getStatus(),
+                lecture.getCancelledReason(),
+                lecture.getCancelledAt(),
+                lecture.getTimetableSlotId(),
                 lecture.getCreatedAt());
     }
 }

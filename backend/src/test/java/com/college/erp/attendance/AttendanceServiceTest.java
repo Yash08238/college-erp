@@ -22,6 +22,7 @@ import com.college.erp.attendance.domain.AttendanceCorrection;
 import com.college.erp.attendance.domain.AttendanceRecord;
 import com.college.erp.attendance.domain.AttendanceStatus;
 import com.college.erp.attendance.domain.LectureSession;
+import com.college.erp.attendance.domain.LectureStatus;
 import com.college.erp.attendance.dto.AttendanceCorrectionRequest;
 import com.college.erp.attendance.dto.AttendanceRecordResponse;
 import com.college.erp.attendance.dto.LectureAttendanceResponse;
@@ -132,6 +133,21 @@ class AttendanceServiceTest {
                 principal(7L, RoleCode.FACULTY)))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("no active students");
+    }
+
+    @Test
+    void markRejectsACancelledLecture() {
+        LectureSession cancelled = lecture();
+        cancelled.setStatus(LectureStatus.CANCELLED);
+        cancelled.setCancelledReason("Faculty on leave");
+        cancelled.setCancelledAt(Instant.now());
+        when(lectureService.require(100L)).thenReturn(cancelled);
+
+        assertThatThrownBy(() -> attendanceService.mark(
+                100L, completeRequest(), principal(7L, RoleCode.FACULTY)))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("cancelled");
+        verifyNoInteractions(attendanceRecordRepository);
     }
 
     @Test

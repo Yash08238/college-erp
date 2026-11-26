@@ -45,6 +45,34 @@ app:
   attendance:
     # A student below this percentage (per subject) is flagged by a notification.
     threshold-percent: ${ATTENDANCE_THRESHOLD_PERCENT:75}
+  timetable:
+    # Publishing materialises this many weeks of lectures from today, clipped to the academic year.
+    generate-weeks: ${TIMETABLE_GENERATE_WEEKS:12}
+  exam:
+    # Grade bands, highest first. The list must end with a band at 0 percent so every score maps to
+    # a grade; grades and points are snapshotted per result, so editing this never rewrites history.
+    grade-scale:
+      - min-percent: 90
+        grade: O
+        points: 10
+      - min-percent: 80
+        grade: "A+"
+        points: 9
+      - min-percent: 70
+        grade: A
+        points: 8
+      - min-percent: 60
+        grade: "B+"
+        points: 7
+      - min-percent: 50
+        grade: B
+        points: 6
+      - min-percent: 40
+        grade: C
+        points: 5
+      - min-percent: 0
+        grade: F
+        points: 0
 
 springdoc:
   api-docs:

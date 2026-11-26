@@ -9,6 +9,7 @@ import com.college.erp.attendance.domain.AttendanceCorrection;
 import com.college.erp.attendance.domain.AttendanceRecord;
 import com.college.erp.attendance.domain.AttendanceStatus;
 import com.college.erp.attendance.domain.LectureSession;
+import com.college.erp.attendance.domain.LectureStatus;
 import com.college.erp.attendance.dto.AttendanceCorrectionRequest;
 import com.college.erp.attendance.dto.AttendanceRecordResponse;
 import com.college.erp.attendance.dto.LectureAttendanceResponse;
@@ -90,6 +91,12 @@ public class AttendanceService {
         // Serialise concurrent markings before the "already marked" check, otherwise both
         // requests read zero rows and the loser fails on the unique constraint instead.
         lectureService.lockForMarking(lecture);
+
+        // A cancelled class did not happen; a roster for it would corrupt every percentage.
+        if (lecture.getStatus() == LectureStatus.CANCELLED) {
+            throw new ConflictException("This lecture was cancelled ("
+                    + lecture.getCancelledReason() + "), so its attendance cannot be marked.");
+        }
 
         List<Enrollment> enrollments = enrollmentRepository.findWithStudentsBySectionAndStatus(
                 lecture.getSection().getId(), EnrollmentStatus.ACTIVE);

@@ -20,6 +20,8 @@ import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
 import { LecturesPage } from "./pages/LecturesPage";
 import { LectureAttendancePage } from "./pages/LectureAttendancePage";
 import { MyAttendancePage } from "./pages/MyAttendancePage";
+import { MyTimetablePage } from "./pages/MyTimetablePage";
+import { TimetablePage } from "./pages/TimetablePage";
 import { MyTransfersPage } from "./pages/MyTransfersPage";
 import { TransfersPage } from "./pages/TransfersPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -31,6 +33,8 @@ const TEACHING_ROLES = [
   "TIMETABLE_COORDINATOR",
   "FACULTY",
 ] as const;
+const TIMETABLE_ADMIN_ROLES = ["SUPER_ADMIN", "TIMETABLE_COORDINATOR"] as const;
+const PERSONAL_TIMETABLE_ROLES = ["FACULTY", "STUDENT"] as const;
 const STUDENT_ROLES = ["STUDENT"] as const;
 
 export default function App() {
@@ -159,6 +163,22 @@ export default function App() {
             element={
               <RequireRole roles={TEACHING_ROLES}>
                 <LectureAttendancePage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="timetables"
+            element={
+              <RequireRole roles={TIMETABLE_ADMIN_ROLES}>
+                <TimetablePage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="my-timetable"
+            element={
+              <RequireRole roles={PERSONAL_TIMETABLE_ROLES}>
+                <MyTimetablePage />
               </RequireRole>
             }
           />

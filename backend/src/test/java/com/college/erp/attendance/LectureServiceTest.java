@@ -20,6 +20,7 @@ import com.college.erp.attendance.domain.LectureSession;
 import com.college.erp.attendance.dto.LectureRequest;
 import com.college.erp.attendance.dto.LectureResponse;
 import com.college.erp.attendance.repository.LectureSessionRepository;
+import com.college.erp.attendance.service.LectureScheduleGuard;
 import com.college.erp.attendance.service.LectureService;
 import com.college.erp.attendance.service.StudentContext;
 import com.college.erp.common.exception.BusinessRuleException;
@@ -27,6 +28,7 @@ import com.college.erp.common.exception.ConflictException;
 import com.college.erp.common.exception.ForbiddenOperationException;
 import com.college.erp.common.exception.InvalidRequestException;
 import com.college.erp.common.exception.ResourceNotFoundException;
+import com.college.erp.common.locking.TimetableWriteLock;
 import com.college.erp.security.AppUserDetails;
 import com.college.erp.security.domain.AccountStatus;
 import com.college.erp.security.domain.Role;
@@ -70,6 +72,12 @@ class LectureServiceTest {
     @Mock
     private AuditRecorder auditRecorder;
 
+    @Mock
+    private LectureScheduleGuard scheduleGuard;
+
+    @Mock
+    private TimetableWriteLock writeLock;
+
     private LectureService lectureService;
 
     @BeforeEach
@@ -81,7 +89,9 @@ class LectureServiceTest {
                 userAccountRepository,
                 facultySubjectAssignmentRepository,
                 studentContext,
-                auditRecorder);
+                auditRecorder,
+                scheduleGuard,
+                writeLock);
     }
 
     @Test
@@ -96,10 +106,6 @@ class LectureServiceTest {
                 .existsByFacultyIdAndSubjectIdAndSectionIdAndAcademicYearIdAndActiveTrue(
                         7L, 3L, 4L, 9L))
                 .thenReturn(true);
-        when(lectureSessionRepository.existsBySectionIdAndSessionDateAndStartTime(
-                4L, SESSION_DATE, START)).thenReturn(false);
-        when(lectureSessionRepository.existsByFacultyIdAndSessionDateAndStartTime(
-                7L, SESSION_DATE, START)).thenReturn(false);
         when(lectureSessionRepository.save(any(LectureSession.class)))
                 .thenAnswer(invocation -> {
                     LectureSession saved = invocation.getArgument(0);
@@ -116,6 +122,9 @@ class LectureServiceTest {
         assertThat(response.batchName()).isEqualTo("2026-2030");
         assertThat(response.facultyName()).isEqualTo("Faculty 7");
         assertThat(response.room()).isEqualTo("Room 12");
+        verify(writeLock).acquire();
+        verify(scheduleGuard).requireNoConflict(
+                section, faculty, "Room 12", SESSION_DATE, START, END, null);
         verify(auditRecorder).record(
                 eq(1L), eq("LECTURE_CREATED"), eq("LECTURE_SESSION"), eq(50L), any());
     }
@@ -163,7 +172,7 @@ class LectureServiceTest {
     }
 
     @Test
-    void createRejectsASecondLectureInTheSameSectionSlot() {
+    void createRejectsAClashReportedByTheScheduleGuard() {
         when(subjectRepository.findById(3L)).thenReturn(Optional.of(subject(3L)));
         when(sectionRepository.findById(4L)).thenReturn(Optional.of(section(4L)));
         when(userAccountRepository.findById(7L))
@@ -172,12 +181,33 @@ class LectureServiceTest {
                 .existsByFacultyIdAndSubjectIdAndSectionIdAndAcademicYearIdAndActiveTrue(
                         7L, 3L, 4L, 9L))
                 .thenReturn(true);
-        when(lectureSessionRepository.existsBySectionIdAndSessionDateAndStartTime(
-                4L, SESSION_DATE, START)).thenReturn(true);
+        org.mockito.Mockito.doThrow(new ConflictException(
+                        "Room 12 is already booked 2026-11-09 10:30-11:30."))
+                .when(scheduleGuard)
+                .requireNoConflict(
+                        any(), any(), any(), any(), any(), any(), any());
 
         assertThatThrownBy(() -> lectureService.create(request(), 1L))
                 .isInstanceOf(ConflictException.class)
-                .hasMessageContaining("already has a lecture starting at");
+                .hasMessageContaining("already booked");
+        verify(lectureSessionRepository, never()).save(any());
+    }
+
+    @Test
+    void createRejectsAnEndTimeThatIsNotAfterTheStart() {
+        when(subjectRepository.findById(3L)).thenReturn(Optional.of(subject(3L)));
+        when(sectionRepository.findById(4L)).thenReturn(Optional.of(section(4L)));
+        when(userAccountRepository.findById(7L))
+                .thenReturn(Optional.of(account(7L, RoleCode.FACULTY)));
+        when(facultySubjectAssignmentRepository
+                .existsByFacultyIdAndSubjectIdAndSectionIdAndAcademicYearIdAndActiveTrue(
+                        7L, 3L, 4L, 9L))
+                .thenReturn(true);
+
+        assertThatThrownBy(() -> lectureService.create(
+                new LectureRequest(3L, 4L, 7L, SESSION_DATE, START, START, "Room 12"), 1L))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("end time must be after");
         verify(lectureSessionRepository, never()).save(any());
     }
 

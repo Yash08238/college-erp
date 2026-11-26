@@ -6,7 +6,9 @@ import type {
   AttendanceStatus,
   DegreeLevel,
   DocumentType,
+  LectureStatus,
   Role,
+  TimetableStatus,
   TransferStatus,
 } from "../api/types";
 import type { BadgeTone } from "../components/StatusBadge";
@@ -146,6 +148,59 @@ export const TRANSFER_STATUS_TONES: Record<TransferStatus, BadgeTone> = {
   APPROVED: "success",
   REJECTED: "danger",
 };
+
+export const LECTURE_STATUS_LABELS: Record<LectureStatus, string> = {
+  SCHEDULED: "Scheduled",
+  CANCELLED: "Cancelled",
+};
+
+export const LECTURE_STATUS_TONES: Record<LectureStatus, BadgeTone> = {
+  SCHEDULED: "info",
+  CANCELLED: "danger",
+};
+
+export const TIMETABLE_STATUS_LABELS: Record<TimetableStatus, string> = {
+  DRAFT: "Draft",
+  PUBLISHED: "Published",
+};
+
+export const TIMETABLE_STATUS_OPTIONS: ReadonlyArray<{
+  value: TimetableStatus;
+  label: string;
+}> = (Object.keys(TIMETABLE_STATUS_LABELS) as TimetableStatus[]).map(
+  (status) => ({
+    value: status,
+    label: TIMETABLE_STATUS_LABELS[status],
+  }),
+);
+
+export const TIMETABLE_STATUS_TONES: Record<TimetableStatus, BadgeTone> = {
+  DRAFT: "warning",
+  PUBLISHED: "success",
+};
+
+/**
+ * ISO-8601 weekdays in display order (Monday first). The number is what the
+ * timetable endpoints accept; the label is what the grid and the editor show.
+ */
+export const DAY_LABELS: ReadonlyArray<{ value: number; label: string }> = [
+  { value: 1, label: "Monday" },
+  { value: 2, label: "Tuesday" },
+  { value: 3, label: "Wednesday" },
+  { value: 4, label: "Thursday" },
+  { value: 5, label: "Friday" },
+  { value: 6, label: "Saturday" },
+  { value: 7, label: "Sunday" },
+];
+
+export function dayLabel(dayOfWeek: number): string {
+  const match = DAY_LABELS.find((day) => day.value === dayOfWeek);
+  return match === undefined ? `Day ${String(dayOfWeek)}` : match.label;
+}
+
+/** Day numbers as select options, matching what `TimetableSlotInput.dayOfWeek` accepts. */
+export const DAY_OPTIONS: ReadonlyArray<{ value: string; label: string }> =
+  DAY_LABELS.map((day) => ({ value: String(day.value), label: day.label }));
 
 const EMPTY = "—";
 

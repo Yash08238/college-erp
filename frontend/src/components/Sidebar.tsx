@@ -24,6 +24,7 @@ const ADMIN_NAV: ReadonlyArray<NavItem> = [
   { to: "/faculty-assignments", label: "Faculty assignments" },
   { to: "/subject-prerequisites", label: "Subject prerequisites" },
   { to: "/lectures", label: "Lectures" },
+  { to: "/timetables", label: "Timetables" },
   { to: "/transfers", label: "Transfers" },
 ];
 
@@ -34,16 +35,19 @@ const ADMISSION_NAV: ReadonlyArray<NavItem> = [
 
 const TIMETABLE_NAV: ReadonlyArray<NavItem> = [
   DASHBOARD_NAV,
+  { to: "/timetables", label: "Weekly timetable" },
   { to: "/lectures", label: "Lectures" },
 ];
 
 const FACULTY_NAV: ReadonlyArray<NavItem> = [
   DASHBOARD_NAV,
+  { to: "/my-timetable", label: "My timetable" },
   { to: "/lectures", label: "My lectures" },
 ];
 
 const STUDENT_NAV: ReadonlyArray<NavItem> = [
   DASHBOARD_NAV,
+  { to: "/my-timetable", label: "My timetable" },
   { to: "/attendance", label: "My attendance" },
   { to: "/my-transfers", label: "My transfers" },
 ];
@@ -116,7 +120,7 @@ export function Sidebar({ role, onNavigate }: SidebarProps) {
         </ul>
       </nav>
       <p className="border-t border-slate-800 px-5 py-4 text-xs text-slate-500">
-        Phase 4 · Course transfer
+        Phase 5 · Weekly timetable
       </p>
     </div>
   );
